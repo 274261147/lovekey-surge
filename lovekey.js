@@ -1,37 +1,17 @@
-// Lovekey键盘 1.9.5 — 会员字段改写（Surge / Loon / Quantumult X 通用）
-// 账号响应：把会员字段改成已开通；聊天请求：把额度/会员标记补满；顺手清掉推广 banner。
+// Lovekey键盘 1.9.5 — Surge 会员解锁 v5
+// 诊断版：给账号响应加 X-Lovekey-Rewrite 头 + 入口日志，方便确认脚本有没有跑
 (function () {
+  var VER = 'v5';
   var now = 4102444800; // 2100-01-01
 
-  function norm(k) {
-    return String(k).toLowerCase().replace(/[_\-\s]/g, '');
-  }
+  function log(s) { try { console.log(s); } catch (e) {} }
 
-  var FLAG_VALUE = {
-    membervip: '1',
-    perpetualvip: '1',
-    ismustvipkeyboard: '1',
-    isemotionconsulted: '1',
-    isuserassistant: '1'
-  };
+  function norm(k) { return String(k).toLowerCase().replace(/[_\-\s]/g, ''); }
 
-  var BOOL_TRUE = [
-    'isvip', 'isvipuser', 'isvipmember', 'ismember', 'hasvip', 'vipflag',
-    'vipstatus', 'issubscribe', 'issubscribed', 'isperpetualvip', 'ispermanentvip',
-    'isvipactive', 'isactivevip', 'vipactive', 'isformal'
-  ];
-
-  var EXPIRE = [
-    'vipexpiredat', 'uservipexpiredat', 'vipexpireat', 'vipexpiretime',
-    'vipexpiredtime', 'memberexpiredat', 'hyexpiredat', 'vipendat', 'vipendoftime',
-    'activityendat'
-  ];
-
-  var COUNT = [
-    'freesearchtime', 'searchtimes', 'restricttimes', 'restrictimes', 'imganalysisremaintimes',
-    'freetimes', 'remaintimes', 'hyexpiredday', 'times', 'ai', 'trytimes',
-    'remaincount', 'freecount'
-  ];
+  var FLAG_VALUE = { membervip: '1', perpetualvip: '1', ismustvipkeyboard: '1', isemotionconsulted: '1', isuserassistant: '1' };
+  var BOOL_TRUE = ['isvip','isvipuser','isvipmember','ismember','hasvip','vipflag','vipstatus','issubscribe','issubscribed','isperpetualvip','ispermanentvip','isvipactive','isactivevip','vipactive','isformal'];
+  var EXPIRE = ['vipexpiredat','uservipexpiredat','vipexpireat','vipexpiretime','vipexpiredtime','memberexpiredat','hyexpiredat','vipendat','vipendoftime','activityendat'];
+  var COUNT = ['freesearchtime','searchtimes','restricttimes','restrictimes','imganalysisremaintimes','freetimes','remaintimes','hyexpiredday','times','ai','trytimes','remaincount','freecount'];
 
   function fixValue(nk, v) {
     if (FLAG_VALUE.hasOwnProperty(nk)) {
@@ -64,46 +44,47 @@
   function walk(o, depth) {
     if (depth > 12 || !o || typeof o !== 'object') return o;
     if (Object.prototype.toString.call(o) === '[object Array]') {
-      for (var i = 0; i < o.length; i++) {
-        o[i] = walk(o[i], depth + 1);
-      }
+      for (var i = 0; i < o.length; i++) o[i] = walk(o[i], depth + 1);
       return o;
     }
     var keys = Object.keys(o);
     for (var j = 0; j < keys.length; j++) {
-      var k = keys[j];
-      var v = o[k];
-      var nk = norm(k);
-      if (nk === 'banners' && Object.prototype.toString.call(v) === '[object Array]') {
-        o[k] = [];
-        continue;
-      }
+      var k = keys[j], v = o[k], nk = norm(k);
+      if (nk === 'banners' && Object.prototype.toString.call(v) === '[object Array]') { o[k] = []; continue; }
       var nv = fixValue(nk, v);
-      if (nv !== v) {
-        o[k] = nv;
-        continue;
-      }
-      if (v && typeof v === 'object') {
-        o[k] = walk(v, depth + 1);
-      }
+      if (nv !== v) { o[k] = nv; continue; }
+      if (v && typeof v === 'object') o[k] = walk(v, depth + 1);
     }
     return o;
   }
 
   try {
-    var isResponse = (typeof $response !== 'undefined') && $response !== null &&
-      typeof $response.body !== 'undefined';
+    var hasResp = (typeof $response !== 'undefined') && $response !== null;
+    var url = (typeof $request !== 'undefined' && $request && $request.url) ? $request.url : '(no url)';
+    log('[Lovekey] ' + VER + ' entered, isResponse=' + hasResp + ', url=' + url);
 
-    if (isResponse) {
-      var obj = JSON.parse($response.body);
-      obj = walk(obj, 0);
-      console.log('[Lovekey] account response rewritten: ' + ($request && $request.url));
-      $done({ body: JSON.stringify(obj) });
+    if (hasResp && typeof $response.body !== 'undefined') {
+      var body = $response.body;
+      var out = body;
+      try {
+        var obj = JSON.parse(body);
+        obj = walk(obj, 0);
+        out = JSON.stringify(obj);
+        log('[Lovekey] ' + VER + ' account response rewritten: ' + url +
+            ' member_vip=' + (obj && obj.data ? JSON.stringify(obj.data.member_vip) : 'n/a'));
+      } catch (pe) {
+        log('[Lovekey] ' + VER + ' JSON parse error: ' + pe);
+      }
+      var h = $response.headers || {};
+      var hk = Object.keys(h);
+      for (var x = 0; x < hk.length; x++) { if (String(hk[x]).toLowerCase() === 'content-length') { delete h[hk[x]]; } }
+      h['X-Lovekey-Rewrite'] = VER;
+      $done({ headers: h, body: out });
     } else if (typeof $request !== 'undefined' && $request !== null) {
       if ($request.body) {
         var req = JSON.parse($request.body);
         req = walk(req, 0);
-        console.log('[Lovekey] chat request rewritten: ' + $request.url);
+        log('[Lovekey] ' + VER + ' chat request rewritten: ' + url);
         $done({ body: JSON.stringify(req) });
       } else {
         $done({});
@@ -112,6 +93,7 @@
       $done({});
     }
   } catch (e) {
+    log('[Lovekey] ' + VER + ' error: ' + e);
     $done({});
   }
 })();
