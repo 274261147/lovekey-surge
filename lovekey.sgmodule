@@ -1,5 +1,5 @@
 #!name=Lovekey键盘 解锁PRO
-#!desc=重写会员接口响应与聊天请求，拦截广告域名（v6，需开启 MITM）
+#!desc=重写会员接口响应与聊天请求，拦截广告域名（v6c，需开启 MITM）
 #!category=工具
 
 [Script]
