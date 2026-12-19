@@ -1,19 +1,20 @@
 // Lovekey键盘 1.9.5 — Surge 会员解锁 v5
 // 诊断版：给账号响应加 X-Lovekey-Rewrite 头 + 入口日志，方便确认脚本有没有跑
 (function () {
-  var VER = 'v6b';
+  var VER = 'v6c';
   var now = 4102444800; // 2100-01-01
 
   function log(s) { try { console.log(s); } catch (e) {} }
 
   function norm(k) { return String(k).toLowerCase().replace(/[_\-\s]/g, ''); }
 
-  var FLAG_VALUE = { membervip: '1', perpetualvip: '1', ismustvipkeyboard: '1', isemotionconsulted: '1', isuserassistant: '1' };
+  var FLAG_VALUE = { membervip: '2', perpetualvip: '1', ismustvipkeyboard: '1', isemotionconsulted: '1', isuserassistant: '1' };
   var BOOL_TRUE = ['isvip','isvipuser','isvipmember','ismember','hasvip','vipflag','vipstatus','issubscribe','issubscribed','isperpetualvip','ispermanentvip','isvipactive','isactivevip','vipactive','isformal'];
   var EXPIRE = ['vipexpiredat','uservipexpiredat','vipexpireat','vipexpiretime','vipexpiredtime','memberexpiredat','hyexpiredat','vipendat','vipendoftime','activityendat'];
   var COUNT = ['freesearchtime','searchtimes','restricttimes','restrictimes','imganalysisremaintimes','freetimes','remaintimes','hyexpiredday','times','ai','trytimes','remaincount','freecount'];
 
   function fixValue(nk, v) {
+    if (nk === 'membervip') return '2';
     if (FLAG_VALUE.hasOwnProperty(nk)) {
       if (typeof v === 'boolean') return true;
       if (typeof v === 'number') return 1;
