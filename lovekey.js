@@ -1,7 +1,7 @@
 // Lovekey键盘 1.9.5 — Surge 会员解锁 v5
 // 诊断版：给账号响应加 X-Lovekey-Rewrite 头 + 入口日志，方便确认脚本有没有跑
 (function () {
-  var VER = 'v6';
+  var VER = 'v6b';
   var now = 4102444800; // 2100-01-01
 
   function log(s) { try { console.log(s); } catch (e) {} }
@@ -73,7 +73,12 @@
         out = JSON.stringify(obj);
         log('[Lovekey] ' + VER + ' account response rewritten: ' + url +
             ' member_vip=' + (obj && obj.data ? JSON.stringify(obj.data.member_vip) : 'n/a'));
-        try { if (typeof $notification !== 'undefined') { $notification.post('Lovekey', '脚本已生效', 'member_vip ' + before + ' -> ' + (obj && obj.data ? obj.data.member_vip : 'n/a')); } } catch (ne) {}
+        try {
+          var hasField = obj && obj.data && Object.prototype.hasOwnProperty.call(obj.data, 'member_vip');
+          if (typeof $notification !== 'undefined' && hasField && (before === 0 || before === '0' || before === null)) {
+            $notification.post('Lovekey', '脚本已生效', 'member_vip ' + before + ' -> ' + obj.data.member_vip);
+          }
+        } catch (ne) {}
       } catch (pe) {
         log('[Lovekey] ' + VER + ' JSON parse error: ' + pe);
       }
