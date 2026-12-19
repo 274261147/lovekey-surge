@@ -3,9 +3,9 @@
 #!category=工具
 
 [Script]
-LovekeyAccount = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/account(\?.*)?$|v2/account(\?.*)?$|v2/account/info(\?.*)?$|v[12]/device/account/vip2(\?.*)?$), requires-body=1, script-path=https://gist.githubusercontent.com/274261147/b46d9af8f4ad75555d97b3c7cc158077/raw/lovekey.js, timeout=60
-LovekeyChat = type=http-request, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/(chat/.*|device/.*-stream-msg)|v2/chat/.*), requires-body=1, script-path=https://gist.githubusercontent.com/274261147/b46d9af8f4ad75555d97b3c7cc158077/raw/lovekey.js, timeout=60
-LovekeyConfig = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/app/config(\?.*)?$|v2/device/index(\?.*)?$), requires-body=1, script-path=https://gist.githubusercontent.com/274261147/b46d9af8f4ad75555d97b3c7cc158077/raw/lovekey.js, timeout=60
+LovekeyAccount = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/account(\?.*)?$|v2/account(\?.*)?$|v2/account/info(\?.*)?$|v[12]/device/account/vip2(\?.*)?$), requires-body=1, script-path=https://cdn.jsdelivr.net/gh/274261147/lovekey-surge@main/lovekey.js, timeout=60
+LovekeyChat = type=http-request, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/(chat/.*|device/.*-stream-msg)|v2/chat/.*), requires-body=1, script-path=https://cdn.jsdelivr.net/gh/274261147/lovekey-surge@main/lovekey.js, timeout=60
+LovekeyConfig = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/app/config(\?.*)?$|v2/device/index(\?.*)?$), requires-body=1, script-path=https://cdn.jsdelivr.net/gh/274261147/lovekey-surge@main/lovekey.js, timeout=60
 
 [Rule]
 DOMAIN-SUFFIX,gdt.qq.com,REJECT
