@@ -1,0 +1,18 @@
+#!name=Lovekey键盘 解锁PRO
+#!desc=重写会员接口响应与聊天请求，拦截广告域名（v6，需开启 MITM）
+#!category=工具
+
+[Script]
+LovekeyAccount = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/account(\?.*)?$|v2/account(\?.*)?$|v2/account/info(\?.*)?$|v[12]/device/account/vip2(\?.*)?$), requires-body=1, script-path=https://cdn.jsdelivr.net/gh/274261147/lovekey-surge@2a2b7b03f02a805858cd374379cc0c97451eb904/lovekey.js, timeout=60
+LovekeyChat = type=http-request, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/(chat/.*|device/.*-stream-msg)|v2/chat/.*), requires-body=1, script-path=https://cdn.jsdelivr.net/gh/274261147/lovekey-surge@2a2b7b03f02a805858cd374379cc0c97451eb904/lovekey.js, timeout=60
+LovekeyConfig = type=http-response, pattern=^https://sea\.api\.lovekeyboard\.com/(v1/app/config(\?.*)?$|v2/device/index(\?.*)?$), requires-body=1, script-path=https://cdn.jsdelivr.net/gh/274261147/lovekey-surge@2a2b7b03f02a805858cd374379cc0c97451eb904/lovekey.js, timeout=60
+
+[Rule]
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,detailroi.com,REJECT
+DOMAIN,dp3.qq.com,REJECT
+DOMAIN,mazu.m.qq.com,REJECT
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+
+[MITM]
+hostname = %APPEND% sea.api.lovekeyboard.com
